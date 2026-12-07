@@ -96,28 +96,31 @@ final class ArrayContractsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<array-key, mixed>}>
+     * @return iterable<string, array{array<array-key, mixed>, int}>
      */
     public static function invalidMapKeys(): iterable
     {
-        yield 'list' => [[1, 2]];
-        yield 'sparse integers' => [[3 => 1]];
-        yield 'numeric string becomes integer' => [['123' => 1]];
-        yield 'mixed keys' => [['name' => 1, 8 => 2]];
+        yield 'list' => [[1, 2], 0];
+        yield 'sparse integers' => [[3 => 1], 3];
+        yield 'numeric string becomes integer' => [['123' => 1], 123];
+        yield 'mixed keys' => [['name' => 1, 8 => 2], 8];
     }
 
     /**
      * @param array<array-key, mixed> $values
      */
     #[DataProvider('invalidMapKeys')]
-    public function testMapsRejectEveryIntegerKey(array $values): void
+    public function testMapsRejectEveryIntegerKey(array $values, int $key): void
     {
         foreach ([ValueType::map(), ValueType::mapOf(ValueType::int())] as $type) {
             try {
                 $type->parse($values, 'values');
                 $this->fail('A map must reject integer keys.');
             } catch (TranslatableInvalidArgumentException $exception) {
-                $this->assertStringContainsString('The value at "values" must be of type ' . $type->name, $exception->getMessage());
+                $this->assertSame(
+                    'The value at "values.' . $key . '" must be of type string key, int given.',
+                    $exception->getMessage()
+                );
             }
         }
     }

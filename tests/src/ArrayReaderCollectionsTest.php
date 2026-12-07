@@ -256,7 +256,7 @@ final class ArrayReaderCollectionsTest extends TestCase
         $this->assertSame('Alice', $reader->requireReader('row')->requireString(0));
 
         $this->expectException(TranslatableInvalidArgumentException::class);
-        $this->expectExceptionMessage('The key "row" must be of type map, array given.');
+        $this->expectExceptionMessage('The key "row.0" must be of type string key, int given.');
 
         $reader->requireMap('row');
     }

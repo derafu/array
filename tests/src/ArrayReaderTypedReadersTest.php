@@ -95,7 +95,7 @@ final class ArrayReaderTypedReadersTest extends TestCase
     {
         $reader = new ArrayReader(['payload' => $this->payload($kind, ['Ana'])], 'response', 'input.yaml');
         $this->expectException(TypeMismatchException::class);
-        $this->expectExceptionMessage('The key "' . $this->path($kind) . '" of input.yaml must be of type map, array given.');
+        $this->expectExceptionMessage('The key "' . $this->path($kind) . '.0" of input.yaml must be of type string key, int given.');
 
         $read($reader, ValueType::map());
     }

@@ -46,23 +46,23 @@ final class ArrayReaderWholeArrayTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<array-key, mixed>}>
+     * @return iterable<string, array{array<array-key, mixed>, int}>
      */
     public static function arraysThatAreNotMaps(): iterable
     {
-        yield 'list' => [['a', 'b']];
-        yield 'integer key' => [['a' => 1, 5 => 2]];
-        yield 'numeric string key' => [['a' => 1, '5' => 2]];
+        yield 'list' => [['a', 'b'], 0];
+        yield 'integer key' => [['a' => 1, 5 => 2], 5];
+        yield 'numeric string key' => [['a' => 1, '5' => 2], 5];
     }
 
     /**
      * @param array<array-key, mixed> $data
      */
     #[DataProvider('arraysThatAreNotMaps')]
-    public function testArraysWithNonStringKeysAreNotMaps(array $data): void
+    public function testArraysWithNonStringKeysAreNotMaps(array $data, int $key): void
     {
         $this->expectException(TypeMismatchException::class);
-        $this->expectExceptionMessage('The key "$" must be of type map, array given.');
+        $this->expectExceptionMessage('The key "' . $key . '" must be of type string key, int given.');
 
         ArrayReader::fromArray($data)->toMap();
     }
@@ -70,7 +70,7 @@ final class ArrayReaderWholeArrayTest extends TestCase
     public function testAMapWithGapsIsNotAList(): void
     {
         $this->expectException(TypeMismatchException::class);
-        $this->expectExceptionMessage('The key "$" must be of type list, array given.');
+        $this->expectExceptionMessage('The key "a" must be of type int key, string given.');
 
         ArrayReader::fromArray(['a' => 1])->toList();
     }
@@ -80,7 +80,7 @@ final class ArrayReaderWholeArrayTest extends TestCase
         $reader = ArrayReader::fromArray(['rows' => [['a', 'b']]], 'order.json')->requireReaders('rows')[0];
 
         $this->expectException(TypeMismatchException::class);
-        $this->expectExceptionMessage('The key "rows.0" of order.json must be of type map, array given.');
+        $this->expectExceptionMessage('The key "rows.0.0" of order.json must be of type string key, int given.');
 
         $reader->toMap();
     }
